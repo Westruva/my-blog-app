@@ -80,6 +80,8 @@ For each static site, set `VITE_API_URL` to the deployed backend URL ending in `
 - `PATCH /api/posts/:id` (JWT)
 - `DELETE /api/posts/:id` (JWT)
 
+## BY https://sifisowmoyo.com
+
 ## Screenshots
 
 ![Project Screenshot](mj-client6.png)
