@@ -39,9 +39,9 @@ Run the database-independent JWT tests with `npm test`. For route and Prisma int
 
 Run `npm run audit` locally to fail on high or critical dependency vulnerabilities.
 
-The backend is written in TypeScript. Run `npm run typecheck --workspace backend` to check types and `npm run build --workspace backend` to compile to `backend/dist/` (`npm start` does this automatically).
+The whole project is written in TypeScript. Run `npm run typecheck` to check types in the backend, web and admin packages. The backend compiles to `backend/dist/` with `npm run build --workspace backend` (`npm start` does this automatically); the Vite builds check types first.
 
-GitHub Actions runs migration deployment, a backend type check and build, unit tests, Prisma-backed integration tests, and both frontend builds on pushes to `main` and pull requests.
+GitHub Actions runs migration deployment, a type check of all packages, a backend build, unit tests, Prisma-backed integration tests, and both frontend builds on pushes to `main` and pull requests.
 
 Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `backend/.env` before running the seed command. The seed command creates or updates the admin account and hashes the password with bcrypt.
 

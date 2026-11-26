@@ -51,8 +51,8 @@ jobs:
       - name: Apply database migrations
         run: npm run db:deploy --workspace backend
 
-      - name: Type-check backend
-        run: npm run typecheck --workspace backend
+      - name: Type-check all workspaces
+        run: npm run typecheck
 
       - name: Build backend
         run: npm run build --workspace backend
