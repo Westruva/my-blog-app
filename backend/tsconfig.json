@@ -1,0 +1,27 @@
+{
+	"compilerOptions": {
+		// Modern Node ES modules (package.json has "type": "module")
+		"target": "ES2022",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"lib": ["ES2022"],
+		"types": ["node"],
+
+		// Strict type checking
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"forceConsistentCasingInFileNames": true,
+		"skipLibCheck": true,
+
+		// Build output for production (tsx runs the source directly in dev and tests)
+		"outDir": "dist",
+		"rootDir": ".",
+
+		// TEMPORARY while files are converted one by one: lets tsc read the .js
+		// files that are not renamed yet. Remove in step 3 when all are .ts.
+		"allowJs": true,
+		"checkJs": false
+	},
+	"include": ["src", "test", "prisma/seed.js", "prisma.config.js"]
+}
