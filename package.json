@@ -15,7 +15,7 @@
 		"db:migrate": "npm run db:migrate --workspace backend",
 		"db:seed": "npm run db:seed --workspace backend",
 		"typecheck": "npm run typecheck --workspaces",
-		"test": "npm test --workspace backend",
+		"test": "npm test --workspaces --if-present",
 		"audit": "npm audit --audit-level=high"
 	},
 	"overrides": {

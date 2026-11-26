@@ -10,7 +10,7 @@ A blog platform with one Express/Prisma backend and two browser clients:
 
 ## Local setup
 
-Requirements: Node.js 20+, npm, and PostgreSQL.
+Requirements: Node.js 20+, npm, and PostgreSQL. Running the frontend tests needs Node.js 22.22+ or 24 (a jsdom requirement).
 
 ```sh
 npm install
@@ -35,13 +35,13 @@ The applications run at:
 - Public journal: https://marginj.netlify.app/#/
 - Admin desk: https://marginjadmin.netlify.app/
 
-Run the database-independent JWT tests with `npm test`. For route and Prisma integration tests, set `DATABASE_URL` to a disposable test database and run `npm run test:integration --workspace backend`.
+Run the database-independent tests with `npm test`: the backend JWT tests plus the web and admin tests (Vitest with jsdom, using a fake API). Use `npm test --workspace web` or `--workspace admin` to run one frontend. For route and Prisma integration tests, set `DATABASE_URL` to a disposable test database and run `npm run test:integration --workspace backend`.
 
 Run `npm run audit` locally to fail on high or critical dependency vulnerabilities.
 
 The whole project is written in TypeScript. Run `npm run typecheck` to check types in the backend, web and admin packages. The backend compiles to `backend/dist/` with `npm run build --workspace backend` (`npm start` does this automatically); the Vite builds check types first.
 
-GitHub Actions runs migration deployment, a type check of all packages, a backend build, unit tests, Prisma-backed integration tests, and both frontend builds on pushes to `main` and pull requests.
+GitHub Actions runs migration deployment, a type check of all packages, a backend build, unit tests (backend, web and admin), Prisma-backed integration tests, and both frontend builds on pushes to `main` and pull requests.
 
 Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `backend/.env` before running the seed command. The seed command creates or updates the admin account and hashes the password with bcrypt.
 
