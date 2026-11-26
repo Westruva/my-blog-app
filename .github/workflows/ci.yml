@@ -23,7 +23,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://wayne:1234@localhost:5432/blog_test?schema=public
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/blog_test?schema=public
       JWT_SECRET: ci-test-secret
       WEB_ORIGIN: http://localhost:5173
       ADMIN_ORIGIN: http://localhost:5174
