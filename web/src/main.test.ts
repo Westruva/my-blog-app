@@ -438,9 +438,37 @@ describe("account page", () => {
 		expect(text(".nav-link.active")).toBe("Sign in");
 	});
 
-	// Real behaviour today: signing in from #account sets the hash to the value it
-	// already has, so no re-render happens until the page is reloaded.
-	it.todo("shows the account view right after signing in, without a reload");
+	it("shows the account view right after signing in, without a reload", async () => {
+		stubApi(() => ({ body: { token: "login-token", user } }));
+		await openApp("#account");
+		await vi.waitFor(() => expect($("form[data-auth]")).not.toBeNull());
+
+		submit($("form[data-auth]") as HTMLFormElement, {
+			email: "ada@example.com",
+			password: "password-123",
+		});
+
+		await vi.waitFor(() => expect($(".account-card")).not.toBeNull());
+		expect(text(".account-card strong")).toBe("ada@example.com");
+		expect($(".auth-panel")).toBeNull();
+		expect(text(".nav-link.active")).toBe("Account");
+	});
+
+	it("shows the account view right after registering, without a reload", async () => {
+		stubApi(() => ({ status: 201, body: { token: "new-token", user } }));
+		await openApp("#account");
+		await vi.waitFor(() => expect($("[data-tab=register]")).not.toBeNull());
+		$("[data-tab=register]")?.click();
+
+		submit($("form[data-auth]") as HTMLFormElement, {
+			name: "Ada",
+			email: "ada@example.com",
+			password: "password-123",
+		});
+
+		await vi.waitFor(() => expect($(".account-card")).not.toBeNull());
+		expect(text(".account-intro h1")).toContain("Ada");
+	});
 });
 
 describe("requests", () => {

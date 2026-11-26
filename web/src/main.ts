@@ -249,7 +249,13 @@ async function handleAuth(event: Event) {
 		state.user = data.user;
 		localStorage.setItem("margin_token", data.token);
 		localStorage.setItem("margin_user", JSON.stringify(state.user));
-		window.location.hash = "#account";
+		// The form is only shown on #account, so setting the hash to "#account" does
+		// not fire a hashchange event. Render directly so the account view appears.
+		if (window.location.hash === "#account") {
+			render();
+		} else {
+			window.location.hash = "#account";
+		}
 	} catch (error) {
 		errorElement.textContent = errorMessage(error);
 	}
