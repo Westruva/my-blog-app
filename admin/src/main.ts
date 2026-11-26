@@ -1,4 +1,12 @@
 import "./styles.css";
+import {
+	errorMessage,
+	escapeAttribute,
+	escapeHtml,
+	firstName,
+	formatDate,
+	normalizeApiUrl,
+} from "./lib";
 import type {
 	ApiOptions,
 	AuthResponse,
@@ -249,34 +257,6 @@ function readUser(): User | null {
 	}
 }
 
-function normalizeApiUrl(value: string | undefined, fallback: string) {
-	if (!value || value.includes("your-backend-url.com")) return fallback;
-	return /^https?:\/\//i.test(value) ? value : `https://${value}`;
-}
-function firstName(name: string) {
-	return name.split(" ")[0];
-}
-function formatDate(value: string | Date) {
-	return new Intl.DateTimeFormat("en", {
-		month: "short",
-		day: "numeric",
-		year: "numeric",
-	}).format(new Date(value));
-}
-function escapeHtml(value: unknown) {
-	const entities: Record<string, string> = {
-		"&": "&amp;",
-		"<": "&lt;",
-		">": "&gt;",
-		"'": "&#39;",
-		'"': "&quot;",
-	};
-	return String(value).replace(/[&<>'"]/g, (character) => entities[character] ?? character);
-}
-function escapeAttribute(value: unknown) {
-	return escapeHtml(value).replace(/`/g, "&#96;");
-}
-
 // --- Small typed helpers ---
 
 // querySelector that throws if the element is missing, so callers get a non-null element
@@ -297,6 +277,3 @@ function formValue(form: HTMLFormElement, name: string) {
 	return String(new FormData(form).get(name) ?? "").trim();
 }
 
-function errorMessage(error: unknown) {
-	return error instanceof Error ? error.message : String(error);
-}
