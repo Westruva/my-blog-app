@@ -1,5 +1,8 @@
+import type { Post, Prisma } from "@prisma/client";
+import type { Request, Response } from "express";
 import { z } from "zod";
 
+import { type AuthPayload, getAuth } from "../lib/auth.js";
 import { prisma } from "../lib/prisma.js";
 
 const postSchema = z.object({
@@ -24,9 +27,9 @@ const authorSelect = {
 	name: true,
 };
 
-export async function listPublishedPosts(request, response) {
+export async function listPublishedPosts(request: Request, response: Response) {
 	const { page, limit, search } = getListOptions(request);
-	const where = {
+	const where: Prisma.PostWhereInput = {
 		status: "PUBLISHED",
 		...searchFilter(search),
 	};
@@ -47,7 +50,9 @@ export async function listPublishedPosts(request, response) {
 	});
 }
 
-export async function getPublishedPost(request, response) {
+export async function getPublishedPost(
+	request: Request<{ slug: string }>,
+	response: Response) {
 	const post = await prisma.post.findFirst({
 		where: {
 			slug: request.params.slug,
@@ -63,10 +68,11 @@ export async function getPublishedPost(request, response) {
 	return response.json({ post });
 }
 
-export async function listManagedPosts(request, response) {
+export async function listManagedPosts(request: Request, response: Response) {
 	const { page, limit, search } = getListOptions(request);
-	const where = {
-		...(request.auth.role === "ADMIN" ? {} : { authorId: request.auth.sub }),
+	const auth = getAuth(request);
+	const where: Prisma.PostWhereInput = {
+		...(auth.role === "ADMIN" ? {} : { authorId: auth.sub }),
 		...searchFilter(search),
 	};
 	const [posts, total] = await prisma.$transaction([
@@ -86,7 +92,7 @@ export async function listManagedPosts(request, response) {
 	});
 }
 
-export async function createPost(request, response) {
+export async function createPost(request: Request, response: Response) {
 	const result = postSchema.safeParse(request.body);
 
 	if (!result.success) {
@@ -98,7 +104,7 @@ export async function createPost(request, response) {
 	const data = {
 		...result.data,
 		slug: result.data.slug || createSlug(result.data.title),
-		authorId: request.auth.sub,
+		authorId: getAuth(request).sub,
 		publishedAt: result.data.status === "PUBLISHED" ? new Date() : null,
 	};
 	const post = await prisma.post.create({
@@ -109,7 +115,9 @@ export async function createPost(request, response) {
 	return response.status(201).json({ post });
 }
 
-export async function updatePost(request, response) {
+export async function updatePost(
+	request: Request<{ id: string }>,
+	response: Response) {
 	const result = postUpdateSchema.safeParse(request.body);
 
 	if (!result.success) {
@@ -122,11 +130,11 @@ export async function updatePost(request, response) {
 		where: { id: request.params.id },
 	});
 
-	if (!existingPost || !canManagePost(request, existingPost)) {
+	if (!existingPost || !canManagePost(getAuth(request), existingPost)) {
 		return response.status(404).json({ error: "Post not found" });
 	}
 
-	const data = { ...result.data };
+	const data: Prisma.PostUncheckedUpdateInput = { ...result.data };
 	if (data.status === "PUBLISHED" && existingPost.status !== "PUBLISHED") {
 		data.publishedAt = new Date();
 	}
@@ -143,12 +151,14 @@ export async function updatePost(request, response) {
 	return response.json({ post });
 }
 
-export async function deletePost(request, response) {
+export async function deletePost(
+	request: Request<{ id: string }>,
+	response: Response) {
 	const existingPost = await prisma.post.findUnique({
 		where: { id: request.params.id },
 	});
 
-	if (!existingPost || !canManagePost(request, existingPost)) {
+	if (!existingPost || !canManagePost(getAuth(request), existingPost)) {
 		return response.status(404).json({ error: "Post not found" });
 	}
 
@@ -156,11 +166,11 @@ export async function deletePost(request, response) {
 	return response.status(204).send();
 }
 
-function canManagePost(request, post) {
-	return request.auth.role === "ADMIN" || request.auth.sub === post.authorId;
+function canManagePost(auth: AuthPayload, post: Post) {
+	return auth.role === "ADMIN" || auth.sub === post.authorId;
 }
 
-function createSlug(title) {
+function createSlug(title: string) {
 	return title
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
@@ -168,12 +178,10 @@ function createSlug(title) {
 		.slice(0, 220);
 }
 
-function getListOptions(request) {
-	const page = Math.max(1, Number.parseInt(request.query.page, 10) || 1);
-	const limit = Math.min(
-		50,
-		Math.max(1, Number.parseInt(request.query.limit, 10) || 12),
-	);
+function getListOptions(request: Request) {
+	// Query values can be strings, arrays or objects, so only accept plain strings
+	const page = Math.max(1, parseQueryInt(request.query.page) || 1);
+	const limit = Math.min(50, Math.max(1, parseQueryInt(request.query.limit) || 12));
 	const search =
 		typeof request.query.search === "string"
 			? request.query.search.trim().slice(0, 100)
@@ -181,7 +189,11 @@ function getListOptions(request) {
 	return { page, limit, search };
 }
 
-function searchFilter(search) {
+function parseQueryInt(value: unknown) {
+	return typeof value === "string" ? Number.parseInt(value, 10) : Number.NaN;
+}
+
+function searchFilter(search: string): Prisma.PostWhereInput {
 	return search
 		? {
 				OR: [
@@ -193,6 +205,6 @@ function searchFilter(search) {
 		: {};
 }
 
-function createPagination(page, limit, total) {
+function createPagination(page: number, limit: number, total: number) {
 	return { page, limit, total, totalPages: Math.ceil(total / limit) };
 }

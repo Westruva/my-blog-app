@@ -15,7 +15,7 @@ export function createApp() {
 		process.env.ADMIN_ORIGIN,
 		"https://marginj.netlify.app",
 		"https://marginjadmin.netlify.app",
-	].filter(Boolean);
+	].filter((origin): origin is string => Boolean(origin));
 
 	app.use(
 		cors({

@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
+import type { NextFunction, Request, Response } from "express";
 
-export function requestLogger(request, response, next) {
+export function requestLogger(
+	request: Request,
+	response: Response,
+	next: NextFunction,
+) {
 	const requestId = randomUUID();
 	const startedAt = Date.now();
 

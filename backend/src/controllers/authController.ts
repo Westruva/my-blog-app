@@ -1,7 +1,9 @@
+import type { User } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import type { Request, Response } from "express";
 import { z } from "zod";
 
-import { createAccessToken } from "../lib/auth.js";
+import { createAccessToken, getAuth } from "../lib/auth.js";
 import { prisma } from "../lib/prisma.js";
 
 const credentialsSchema = z.object({
@@ -10,7 +12,7 @@ const credentialsSchema = z.object({
 	name: z.string().trim().min(1).max(100).optional(),
 });
 
-export async function register(request, response) {
+export async function register(request: Request, response: Response) {
 	const result = credentialsSchema.safeParse(request.body);
 
 	if (!result.success || !result.data.name) {
@@ -43,7 +45,7 @@ export async function register(request, response) {
 	});
 }
 
-export async function login(request, response) {
+export async function login(request: Request, response: Response) {
 	const result = credentialsSchema
 		.pick({ email: true, password: true })
 		.safeParse(request.body);
@@ -72,9 +74,9 @@ export async function login(request, response) {
 	});
 }
 
-export async function currentUser(request, response) {
+export async function currentUser(request: Request, response: Response) {
 	const user = await prisma.user.findUnique({
-		where: { id: request.auth.sub },
+		where: { id: getAuth(request).sub },
 	});
 
 	if (!user) {
@@ -84,7 +86,7 @@ export async function currentUser(request, response) {
 	return response.json({ user: serializeUser(user) });
 }
 
-function serializeUser(user) {
+function serializeUser(user: User) {
 	return {
 		id: user.id,
 		email: user.email,

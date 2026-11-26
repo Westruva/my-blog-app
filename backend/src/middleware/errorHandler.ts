@@ -1,10 +1,17 @@
 import { Prisma } from "@prisma/client";
+import type { NextFunction, Request, Response } from "express";
 
-export function notFoundHandler(_request, response) {
+export function notFoundHandler(_request: Request, response: Response) {
 	return response.status(404).json({ error: "Route not found" });
 }
 
-export function errorHandler(error, _request, response, _next) {
+// Express recognises an error handler by its 4 parameters, so _next must stay
+export function errorHandler(
+	error: unknown,
+	_request: Request,
+	response: Response,
+	_next: NextFunction,
+) {
 	if (response.headersSent) {
 		return;
 	}

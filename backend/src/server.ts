@@ -9,7 +9,7 @@ const server = app.listen(config.port, () => {
 
 let shuttingDown = false;
 
-async function shutdown(signal) {
+async function shutdown(signal: string) {
 	if (shuttingDown) {
 		return;
 	}
