@@ -16,12 +16,7 @@
 
 		// Build output for production (tsx runs the source directly in dev and tests)
 		"outDir": "dist",
-		"rootDir": ".",
-
-		// TEMPORARY while files are converted one by one: lets tsc read the .js
-		// files that are not renamed yet. Remove in step 3 when all are .ts.
-		"allowJs": true,
-		"checkJs": false
+		"rootDir": "."
 	},
-	"include": ["src", "test", "prisma/seed.js", "prisma.config.js"]
+	"include": ["src", "test", "prisma/seed.ts", "prisma.config.ts"]
 }

@@ -1,6 +1,6 @@
 {
 	// Production build: only the app source, output goes to dist/ (dist/server.js)
 	"extends": "./tsconfig.json",
-	"compilerOptions": { "rootDir": "src", "allowJs": false },
+	"compilerOptions": { "rootDir": "src" },
 	"include": ["src"]
 }

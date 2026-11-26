@@ -13,8 +13,8 @@
 		"db:migrate": "prisma migrate dev",
 		"db:deploy": "prisma migrate deploy",
 		"db:seed": "prisma db seed",
-		"test": "DATABASE_URL=postgresql://test:test@localhost:5432/test JWT_SECRET=test-secret tsx --test test/auth.test.js",
-		"test:integration": "RUN_INTEGRATION_TESTS=1 tsx --test test/integration.test.js"
+		"test": "DATABASE_URL=postgresql://test:test@localhost:5432/test JWT_SECRET=test-secret tsx --test test/auth.test.ts",
+		"test:integration": "RUN_INTEGRATION_TESTS=1 tsx --test test/integration.test.ts"
 	},
 	"dependencies": {
 		"@prisma/client": "^6.16.2",
@@ -37,6 +37,6 @@
 		"typescript": "^7.0.2"
 	},
 	"prisma": {
-		"seed": "tsx prisma/seed.js"
+		"seed": "tsx prisma/seed.ts"
 	}
 }
